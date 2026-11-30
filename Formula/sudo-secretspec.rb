@@ -5,17 +5,46 @@
 class SudoSecretspec < Formula
   desc "SecretSpec engine with an opt-in macOS privilege-boundary companion"
   homepage "https://github.com/frdminc/sudo-secretspec"
-  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.10.tar.gz"
+  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.12.tar.gz"
   # Homebrew parses the trailing ".1" of the tag as the whole version, which
   # breaks upgrade detection. State it explicitly.
-  version "0.21.1-sudo.10"
-  sha256 "f463991553397f60abaea12770194965bcb44c53f35d8fc341a399ed74d8f1fa"
+  version "0.21.1-sudo.12"
+  sha256 "eae1346a019f92504272d362ac8eb0511e80dd4fe24c34c0e432d9b6ddcf0a68"
   license "Apache-2.0"
   head "https://github.com/frdminc/sudo-secretspec.git", branch: "sudo-main"
 
   bottle do
-    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.10"
-    sha256 cellar: :any, arm64_golden_gate: "8d2a95b186a4ba2b7d906b90c25e7fbe23879df460e4418139d92563c1806a56"
+    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.12"
+    sha256 cellar: :any, arm64_golden_gate: "46a49d43da1785eab5fae4b75821cd5d3eecadd340755349384e6173e90c63a8"
+  end
+
+  # Homebrew evaluates runtime requirements before a bottle pour as well as a
+  # source build. A deliberately staged upgrade has its own final cleanup.
+  class SingleVersionRequirement < Requirement
+    fatal true
+
+    satisfy(build_env: false) do
+      rack = HOMEBREW_CELLAR/"sudo-secretspec"
+      kegs = rack.directory? ? rack.children.select(&:directory?) : []
+      next true if kegs.empty?
+
+      exclusions = ENV.fetch("HOMEBREW_NO_CLEANUP_FORMULAE", "").split(",")
+      next false if exclusions.any? { |name| Utils.name_from_full_name(name) == "sudo-secretspec" }
+      next false if kegs.any? { |keg| keg.basename.to_s.start_with?("HEAD-") || Keg.new(keg).keepme_refs.present? }
+
+      ENV["HOMEBREW_SUDO_SECRETSPEC_CHECKED_UPGRADE"] == "1" || !Homebrew::EnvConfig.no_install_cleanup?
+    end
+
+    def tap
+      nil
+    end
+
+    def message
+      "sudo-secretspec was not changed: Homebrew would be unable to remove the previous installation afterwards. " \
+        "Unset HOMEBREW_NO_INSTALL_CLEANUP, take sudo-secretspec out of HOMEBREW_NO_CLEANUP_FORMULAE, " \
+        "and review any HEAD build or keg that a package still references. Then retry, " \
+        "or use the install-or-upgrade helper from frdminc/sudo-secretspec."
+    end
   end
 
   depends_on "pkg-config" => :build
@@ -24,6 +53,7 @@ class SudoSecretspec < Formula
   # install.rs targets /private/etc and the sudoers boundary it manages is
   # macOS-only, so there is nothing for this formula to do on Linux.
   depends_on :macos
+  depends_on SingleVersionRequirement
   # The companion builds rusqlite against the system SQLite rather than the
   # bundled copy, which hangs in libsqlite3-sys on macOS. pkg-config finds it at
   # build time, and it resolves to Homebrew's sqlite rather than the one in
@@ -34,7 +64,11 @@ class SudoSecretspec < Formula
   depends_on "sqlite"
 
   def install
-    system "cargo", "install", "--locked", "--root", prefix, "--path", "secretspec"
+    # One engine answers to all three names: it selects a credential helper from
+    # the name it was started by, so the helpers need no binaries of their own.
+    system "cargo", "install", "--locked", "--root", prefix, "--path", "secretspec", "--bin", "secretspec"
+    bin.install_symlink bin/"secretspec" => "git-credential-secretspec"
+    bin.install_symlink bin/"secretspec" => "docker-credential-secretspec"
 
     # The companion goes to libexec, which Homebrew does not link, so it never
     # lands on PATH. It is only a bootstrap: the binary you run day to day is
@@ -77,8 +111,12 @@ class SudoSecretspec < Formula
   end
 
   test do
-    assert_match "0.21.1-sudo.10", shell_output("#{bin}/secretspec --version")
-    assert_match "sudo-secretspec 0.21.1-sudo.10", shell_output("#{libexec}/sudo-secretspec --version")
+    assert_match "0.21.1-sudo.12", shell_output("#{bin}/secretspec --version")
+    assert_match "sudo-secretspec 0.21.1-sudo.12", shell_output("#{libexec}/sudo-secretspec --version")
+    ["git-credential-secretspec", "docker-credential-secretspec"].each do |helper|
+      assert_equal "secretspec", (bin/helper).readlink.to_s
+      assert_equal "#{helper} #{version}\n", shell_output("#{bin}/#{helper} --version")
+    end
     # The companion must never be linked onto PATH; see the install comment.
     refute_path_exists bin/"sudo-secretspec"
     skills = share/"sudo-secretspec/skills"
