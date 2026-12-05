@@ -5,17 +5,17 @@
 class SudoSecretspec < Formula
   desc "SecretSpec engine with an opt-in macOS privilege-boundary companion"
   homepage "https://github.com/frdminc/sudo-secretspec"
-  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.12.tar.gz"
+  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.13.tar.gz"
   # Homebrew parses the trailing ".1" of the tag as the whole version, which
   # breaks upgrade detection. State it explicitly.
-  version "0.21.1-sudo.12"
-  sha256 "eae1346a019f92504272d362ac8eb0511e80dd4fe24c34c0e432d9b6ddcf0a68"
+  version "0.21.1-sudo.13"
+  sha256 "fd227192beb323de416a58971789a74598fc991e70bd56e43206f20d4fa3bebf"
   license "Apache-2.0"
   head "https://github.com/frdminc/sudo-secretspec.git", branch: "sudo-main"
 
   bottle do
-    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.12"
-    sha256 cellar: :any, arm64_golden_gate: "46a49d43da1785eab5fae4b75821cd5d3eecadd340755349384e6173e90c63a8"
+    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.13"
+    sha256 cellar: :any, arm64_golden_gate: "37099eb27a02e187d7f6ea4117c59ffcba8ee100a34f16c417b2dc4ef14b464d"
   end
 
   # Homebrew evaluates runtime requirements before a bottle pour as well as a
@@ -50,8 +50,8 @@ class SudoSecretspec < Formula
   depends_on "pkg-config" => :build
   depends_on "rust" => :build
   depends_on "age"
-  # install.rs targets /private/etc and the sudoers boundary it manages is
-  # macOS-only, so there is nothing for this formula to do on Linux.
+  # This formula builds the macOS layout only. Linux installs come from the
+  # Debian packages, the release tarball or the Nix flake.
   depends_on :macos
   depends_on SingleVersionRequirement
   # The companion builds rusqlite against the system SQLite rather than the
@@ -111,8 +111,8 @@ class SudoSecretspec < Formula
   end
 
   test do
-    assert_match "0.21.1-sudo.12", shell_output("#{bin}/secretspec --version")
-    assert_match "sudo-secretspec 0.21.1-sudo.12", shell_output("#{libexec}/sudo-secretspec --version")
+    assert_match "0.21.1-sudo.13", shell_output("#{bin}/secretspec --version")
+    assert_match "sudo-secretspec 0.21.1-sudo.13", shell_output("#{libexec}/sudo-secretspec --version")
     ["git-credential-secretspec", "docker-credential-secretspec"].each do |helper|
       assert_equal "secretspec", (bin/helper).readlink.to_s
       assert_equal "#{helper} #{version}\n", shell_output("#{bin}/#{helper} --version")
