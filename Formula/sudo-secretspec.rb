@@ -13,6 +13,11 @@ class SudoSecretspec < Formula
   license "Apache-2.0"
   head "https://github.com/frdminc/sudo-secretspec.git", branch: "sudo-main"
 
+  bottle do
+    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.15"
+    sha256 cellar: :any, arm64_golden_gate: "7c24eb09a21e9d31a5250f7ba1bc02a5bbcca7f5d566fed2993ce1eca723c5b9"
+  end
+
   # Homebrew evaluates runtime requirements before a bottle pour as well as a
   # source build. A deliberately staged upgrade has its own final cleanup.
   class SingleVersionRequirement < Requirement
