@@ -5,17 +5,17 @@
 class SudoSecretspec < Formula
   desc "SecretSpec engine with an opt-in macOS privilege-boundary companion"
   homepage "https://github.com/frdminc/sudo-secretspec"
-  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.15.tar.gz"
+  url "https://github.com/frdminc/sudo-secretspec/archive/refs/tags/v0.21.1-sudo.16.tar.gz"
   # Homebrew parses the trailing ".1" of the tag as the whole version, which
   # breaks upgrade detection. State it explicitly.
-  version "0.21.1-sudo.15"
-  sha256 "a2a79ced5da5864eecff08443b5a57de0a82a79d718567afef5b0d3e29bd867b"
+  version "0.21.1-sudo.16"
+  sha256 "81146c807883c0f0409c00a7dd3d45a944be311f9291a89cf193a9a14bd4c50f"
   license "Apache-2.0"
   head "https://github.com/frdminc/sudo-secretspec.git", branch: "sudo-main"
 
   bottle do
-    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.15"
-    sha256 cellar: :any, arm64_golden_gate: "7c24eb09a21e9d31a5250f7ba1bc02a5bbcca7f5d566fed2993ce1eca723c5b9"
+    root_url "https://github.com/frdminc/sudo-secretspec/releases/download/v0.21.1-sudo.16"
+    sha256 cellar: :any, arm64_golden_gate: "220b76ce0f77c865675b0aa8c1e7f3df99e42e766a8e19f23f8947a0603d59d4"
   end
 
   # Homebrew evaluates runtime requirements before a bottle pour as well as a
@@ -111,8 +111,8 @@ class SudoSecretspec < Formula
   end
 
   test do
-    assert_match "0.21.1-sudo.15", shell_output("#{bin}/secretspec --version")
-    assert_match "sudo-secretspec 0.21.1-sudo.15", shell_output("#{libexec}/sudo-secretspec --version")
+    assert_match "0.21.1-sudo.16", shell_output("#{bin}/secretspec --version")
+    assert_match "sudo-secretspec 0.21.1-sudo.16", shell_output("#{libexec}/sudo-secretspec --version")
     ["git-credential-secretspec", "docker-credential-secretspec"].each do |helper|
       assert_equal "secretspec", (bin/helper).readlink.to_s
       assert_equal "#{helper} #{version}\n", shell_output("#{bin}/#{helper} --version")
