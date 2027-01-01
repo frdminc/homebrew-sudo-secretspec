@@ -16,8 +16,10 @@ brew install frdminc/sudo-secretspec/sudo-secretspec
 The repository also includes `cmd/brew-sudo-secretspec-install`, a helper that installs the stable bottle and keeps one verified keg. It refuses to run as root, checks that the local tap checkout is the official one, on `main`, clean, and current, and verifies the installed version afterwards.
 
 ```sh
-cmd/brew-sudo-secretspec-install [--build-from-source] [required-release-version]
+cmd/brew-sudo-secretspec-install
 ```
+
+Usage: `cmd/brew-sudo-secretspec-install [--build-from-source] [required-release-version]`. Both arguments are optional.
 
 It uses a bottle unless `--build-from-source` is given, and never falls back to a source build silently.
 
